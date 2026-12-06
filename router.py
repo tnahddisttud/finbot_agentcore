@@ -5,7 +5,7 @@ import os
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 
-GUARD_MODEL = os.getenv("GUARD_MODEL", "llama-3.1-8b-instant")
+GUARD_MODEL = os.getenv("GUARD_MODEL", "openai/gpt-oss-20b")
 
 INTENTS = ("stock_analysis", "market_news", "general_finance", "meta")
 
@@ -54,7 +54,10 @@ def build_router() -> IntentRouter:
         model=GUARD_MODEL,
         temperature=0,
         api_key=os.getenv("GROQ_API_KEY"),
-        max_tokens=64,
+        # Reasoning models (gpt-oss) spend tokens thinking before emitting the
+        # JSON, so a small cap truncates the answer to '' or '{"' and the parse
+        # fails closed -> every follow-up gets refused.
+        max_tokens=512,
         max_retries=2,
     )
     return IntentRouter(llm)

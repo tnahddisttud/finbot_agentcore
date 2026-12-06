@@ -8,12 +8,12 @@ from langgraph_checkpoint_aws import AgentCoreMemorySaver, AgentCoreMemoryStore
 
 load_dotenv()
 
-from langchain.agents.middleware import AgentMiddleware  # noqa: E402
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage  # noqa: E402
-from langgraph.config import get_config  # noqa: E402
+from langchain.agents.middleware import AgentMiddleware  
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage  
+from langgraph.config import get_config  
 
-from agent import build_agent  # noqa: E402
-from router import build_router  # noqa: E402
+from agent import build_agent  
+from router import build_router  
 
 REGION = os.getenv("AWS_REGION", "ap-south-1")
 MEMORY_ID = os.getenv("MEMORY_ID")
@@ -50,7 +50,7 @@ class MemoryMiddleware(AgentMiddleware):
         return ("memories", actor_id)
 
     def before_model(self, state, runtime):
-        store = getattr(runtime, "store", None)
+        store = getattr(runtime, "store", None) # get store attribute from runtime else None
         if store is None:
             print("[memory] before_model: no store on runtime")
             return None
@@ -64,7 +64,7 @@ class MemoryMiddleware(AgentMiddleware):
 
         ns = self._namespace(actor_id)
         try:
-            hits = store.search(ns, query=last_human.content, limit=5)
+            hits = store.search(ns, query=last_human.content, limit=5) #within a specific user, find the 5 most relevant memories to the last human message
             print(f"[memory] recall actor={actor_id} hits={len(hits or [])}")
             lines = []
             for h in hits or []:
