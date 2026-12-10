@@ -142,10 +142,8 @@ def main():
                         "aws:SourceAccount": account_id
                     },
                     "ArnLike": {
-                        "aws:SourceArn": (
-                            f"arn:aws:bedrock-agentcore:{REGION}:"
-                            f"{account_id}:gateway/{GATEWAY_NAME}"
-                        )
+                        "aws:SourceArn": f"arn:aws:bedrock-agentcore:{REGION}:{account_id}:gateway/*"   # any gateway in this account
+
                     }
                 }
             }
@@ -192,7 +190,7 @@ def main():
             )
             break
         except ClientError as e:
-            if "lacks permission" in str(e) and attempt < 5:
+            if ("lacks permission" in str(e) or "AssumeRole" in str(e)) and attempt < 5:
                 print(f"  … waiting for invoke permission to propagate ({attempt + 1}/6)")
                 time.sleep(10)
                 continue

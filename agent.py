@@ -65,8 +65,6 @@ class PolicyMiddleware(AgentMiddleware):
 
         print(f"[policy] ALLOW tool '{name}' args={args}")
         return handler(request)
-#MAIN_MODEL = os.getenv("MAIN_MODEL", "llama-3.1-8b-instant")
-
 
 # Some upstream tools (e.g. YahooFinanceNewsTool's WebBaseLoader) make HTTP
 # requests with no timeout and can hang indefinitely, which freezes the whole
